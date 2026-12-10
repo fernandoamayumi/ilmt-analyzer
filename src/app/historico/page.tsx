@@ -22,20 +22,20 @@ export default async function HistoricoPage() {
     <>
       <section className="hero">
         <div className="container">
-          <p className="eyebrow">Histórico</p>
-          <h1>Análises salvas</h1>
-          <p>Resumo de cada análise: cobertura, totais e contagem por categoria. A lista de máquinas não fica salva.</p>
+          <p className="eyebrow">History</p>
+          <h1>Saved analyses</h1>
+          <p>Summary of each analysis: coverage, totals and counts per category. The machine list itself is never stored.</p>
         </div>
       </section>
       <section className="section">
         <div className="container">
           {!supabaseEnabled ? (
             <div className="notice">
-              O histórico fica disponível depois de configurar o Supabase. Preencha <code>NEXT_PUBLIC_SUPABASE_URL</code> e{' '}
-              <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> no arquivo <code>.env.local</code> (ou nas variáveis da Vercel).
+              History is available once Supabase is configured. Set <code>NEXT_PUBLIC_SUPABASE_URL</code> and{' '}
+              <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> in <code>.env.local</code> (or in your Vercel environment variables).
             </div>
           ) : error ? (
-            <div className="msg">Não foi possível carregar o histórico: {error}</div>
+            <div className="msg">Could not load the history: {error}</div>
           ) : (
             <HistoryTable rows={rows} />
           )}

@@ -6,13 +6,13 @@ export default function Home() {
     <>
       <section className="hero">
         <div className="container">
-          <p className="eyebrow">IBM License Metric Tool · Auditoria</p>
+          <p className="eyebrow">IBM License Metric Tool · Audit readiness</p>
           <h1>
-            Integridade e totalidade do <span className="accent">ILMT</span>
+            Is your <span className="accent">ILMT</span> data complete?
           </h1>
           <p>
-            Compare o audit snapshot do ILMT com o ambiente ativo do cliente (vCenter, CMDB/ServiceNow e Tanium) e
-            encontre TLM_VM, máquinas sem agente, registros desatualizados e conflitos entre fontes.
+            Compare the ILMT audit snapshot with the active environment (vCenter, ServiceNow CMDB and Tanium) and
+            find TLM_VM machines, servers without an agent, stale scans and conflicts between sources before an IBM audit does.
           </p>
         </div>
       </section>

@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const LINKS = [
-  { href: '/', label: 'Nova análise' },
-  { href: '/historico', label: 'Histórico' },
+  { href: '/', label: 'New analysis' },
+  { href: '/historico', label: 'History' },
 ];
 
 export function NavLinks() {

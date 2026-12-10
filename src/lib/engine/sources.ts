@@ -1,5 +1,5 @@
-// Definição de cada fonte de dados: quais campos a análise usa e quais
-// nomes de coluna são reconhecidos automaticamente.
+// Each data source: which fields the analysis uses and which
+// column names are recognized automatically.
 
 export type SourceKey = 'ilmt' | 'vcenter' | 'servicenow' | 'tanium';
 
@@ -28,17 +28,17 @@ export const SOURCES: SourceDef[] = [
       { key: 'hostname', label: 'Hostname', required: true, candidates: ['Computer Name', 'Computer', 'Hostname', 'Host Name'] },
       { key: 'computerId', label: 'Computer ID', required: false, candidates: ['Computer ID', 'Endpoint ID'] },
       { key: 'serverId', label: 'Server ID', required: true, candidates: ['Server ID', 'Server Name', 'Server'] },
-      { key: 'lastScan', label: 'Último scan com sucesso', required: true, candidates: ['Last Successful Full Scan', 'Last Successful Scan', 'Last Software Scan', 'Last Scan'] },
-      { key: 'lastSeen', label: 'Último contato', required: false, candidates: ['Last Seen', 'Last Contact', 'Last Report Time'] },
+      { key: 'lastScan', label: 'Last successful scan', required: true, candidates: ['Last Successful Full Scan', 'Last Successful Scan', 'Last Software Scan', 'Last Scan'] },
+      { key: 'lastSeen', label: 'Last seen', required: false, candidates: ['Last Seen', 'Last Contact', 'Last Report Time'] },
     ],
   },
   {
     key: 'vcenter',
     label: 'vCenter',
-    description: 'RVTools · aba vInfo',
+    description: 'RVTools · vInfo tab',
     required: false,
     fields: [
-      { key: 'hostname', label: 'Nome da VM', required: true, candidates: ['VM', 'VM Name', 'Name', 'Virtual Machine'] },
+      { key: 'hostname', label: 'VM name', required: true, candidates: ['VM', 'VM Name', 'Name', 'Virtual Machine'] },
       { key: 'powerstate', label: 'Power state', required: true, candidates: ['Powerstate', 'Power State', 'PowerState', 'State'] },
       { key: 'template', label: 'Template', required: false, candidates: ['Template', 'Is Template'] },
     ],
@@ -46,10 +46,10 @@ export const SOURCES: SourceDef[] = [
   {
     key: 'servicenow',
     label: 'CMDB / ServiceNow',
-    description: 'Tabela cmdb_ci_server',
+    description: 'cmdb_ci_server table',
     required: false,
     fields: [
-      { key: 'hostname', label: 'Nome', required: true, candidates: ['name', 'Hostname', 'host_name', 'Host name'] },
+      { key: 'hostname', label: 'Name', required: true, candidates: ['name', 'Hostname', 'host_name', 'Host name'] },
       { key: 'installStatus', label: 'Install status', required: true, candidates: ['install_status', 'Install Status', 'Status'] },
       { key: 'operationalStatus', label: 'Operational status', required: false, candidates: ['operational_status', 'Operational status'] },
     ],
@@ -57,11 +57,11 @@ export const SOURCES: SourceDef[] = [
   {
     key: 'tanium',
     label: 'Tanium',
-    description: 'Exportação de ativos',
+    description: 'Asset export',
     required: false,
     fields: [
       { key: 'hostname', label: 'Computer Name', required: true, candidates: ['Computer Name', 'Hostname', 'Name'] },
-      { key: 'lastSeen', label: 'Último contato', required: true, candidates: ['Last Seen', 'Last Registration', 'Last Seen At'] },
+      { key: 'lastSeen', label: 'Last seen', required: true, candidates: ['Last Seen', 'Last Registration', 'Last Seen At'] },
     ],
   },
 ];

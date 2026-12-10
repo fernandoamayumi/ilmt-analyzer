@@ -41,7 +41,7 @@ export function Workspace({ historyEnabled }: { historyEnabled: boolean }) {
       }));
       setResult(null);
     } catch (e) {
-      setError(`Não foi possível ler ${file.name}: ${(e as Error).message}`);
+      setError(`Could not read ${file.name}: ${(e as Error).message}`);
     } finally {
       setLoading(null);
     }
@@ -49,26 +49,26 @@ export function Workspace({ historyEnabled }: { historyEnabled: boolean }) {
 
   const [pendingRun, setPendingRun] = useState(false);
 
-  // Carrega os arquivos fictícios de /public/exemplo (data de referência do exemplo: 29/10/2026).
+  // Loads the synthetic files from /public/exemplo (sample reference date: 2026-10-29).
   const loadSample = async (autoRun: boolean) => {
     setError(null);
     try {
       const entries = await Promise.all(
         (Object.entries(SAMPLE_FILES) as [SourceKey, string][]).map(async ([key, name]) => {
           const res = await fetch(`/exemplo/${name}`);
-          if (!res.ok) throw new Error(`${name} não encontrado`);
+          if (!res.ok) throw new Error(`${name} not found`);
           const csv = parseCsv(await res.text());
           const src: LoadedSource = { fileName: name, size: 0, headers: csv.headers, rows: csv.rows, columns: detectColumns(key, csv.headers), errors: csv.errors };
           return [key, src] as const;
         }),
       );
       setLoaded(Object.fromEntries(entries) as Loaded);
-      setCliente('Cliente Exemplo S.A.');
+      setCliente('Sample Client Inc.');
       setRefDate('2026-10-29');
       setResult(null);
       if (autoRun) setPendingRun(true);
     } catch (e) {
-      setError(`Não foi possível carregar os dados de exemplo: ${(e as Error).message}`);
+      setError(`Could not load the sample data: ${(e as Error).message}`);
     }
   };
 
@@ -90,12 +90,12 @@ export function Workspace({ historyEnabled }: { historyEnabled: boolean }) {
 
   const problems = useMemo(() => {
     const list: string[] = [];
-    if (!loaded.ilmt) list.push('Envie o arquivo do ILMT.');
+    if (!loaded.ilmt) list.push('Upload the ILMT file.');
     for (const s of SOURCES) {
       const l = loaded[s.key];
-      if (l && (missingFields(s.key, l.columns).length || !l.rows.length)) list.push(`Revise o arquivo de ${s.label}.`);
+      if (l && (missingFields(s.key, l.columns).length || !l.rows.length)) list.push(`Check the ${s.label} file.`);
     }
-    if (!refDate) list.push('Informe a data de referência.');
+    if (!refDate) list.push('Set the reference date.');
     return list;
   }, [loaded, refDate]);
 
@@ -108,7 +108,7 @@ export function Workspace({ historyEnabled }: { historyEnabled: boolean }) {
       setResult(analyze(input, { referenceDate: new Date(y, m - 1, d, 23, 59, 59), staleDays, taniumActiveDays: taniumDays }));
       requestAnimationFrame(() => document.getElementById('resultado')?.scrollIntoView({ behavior: 'smooth' }));
     } catch (e) {
-      setError(`Erro ao executar a análise: ${(e as Error).message}`);
+      setError(`The analysis failed: ${(e as Error).message}`);
     }
   };
 
@@ -127,16 +127,16 @@ export function Workspace({ historyEnabled }: { historyEnabled: boolean }) {
       <section className="section">
         <div className="container">
           <div className="section-head">
-            <h2>Arquivos</h2>
-            <p>O ILMT é obrigatório. Envie as fontes do ambiente ativo que tiver: a análise usa as que estiverem disponíveis.</p>
+            <h2>Files</h2>
+            <p>ILMT is required. Add whichever environment sources you have: the analysis uses every one that is loaded.</p>
           </div>
 
           <div className="btn-row" style={{ alignItems: 'flex-end', marginBottom: 24 }}>
             <div className="field" style={{ flex: '1 1 260px', maxWidth: 480 }}>
-              <label htmlFor="cliente">Cliente</label>
-              <input id="cliente" value={cliente} onChange={(e) => setCliente(e.target.value)} placeholder="Nome do cliente" />
+              <label htmlFor="cliente">Client</label>
+              <input id="cliente" value={cliente} onChange={(e) => setCliente(e.target.value)} placeholder="Client name" />
             </div>
-            <button type="button" className="btn btn-sm" onClick={() => loadSample(false)}>Carregar dados de exemplo</button>
+            <button type="button" className="btn btn-sm" onClick={() => loadSample(false)}>Load sample data</button>
           </div>
 
           <div className="uploads">
@@ -156,25 +156,25 @@ export function Workspace({ historyEnabled }: { historyEnabled: boolean }) {
           <div className="run-bar">
             <div className="fields">
               <div className="field">
-                <label htmlFor="ref">Data de referência</label>
+                <label htmlFor="ref">Reference date</label>
                 <input id="ref" type="date" value={refDate} onChange={(e) => { setRefDate(e.target.value); setResult(null); }} />
-                <div className="hint">Use a data final do audit snapshot</div>
+                <div className="hint">Use the end date of the audit snapshot</div>
               </div>
               <div className="field">
-                <label htmlFor="stale">Scan antigo após (dias)</label>
+                <label htmlFor="stale">Stale scan after (days)</label>
                 <input id="stale" type="number" min={1} value={staleDays} onChange={(e) => { setStaleDays(Math.max(1, +e.target.value || 1)); setResult(null); }} />
               </div>
               <div className="field">
-                <label htmlFor="tan">Tanium ativo até (dias)</label>
+                <label htmlFor="tan">Tanium active within (days)</label>
                 <input id="tan" type="number" min={1} value={taniumDays} onChange={(e) => { setTaniumDays(Math.max(1, +e.target.value || 1)); setResult(null); }} />
               </div>
             </div>
             <div style={{ display: 'grid', gap: 6, justifyItems: 'end' }}>
               <button type="button" className="btn btn-primary" disabled={problems.length > 0} onClick={run}>
-                Executar análise
+                Run analysis
               </button>
               <span className="step">
-                {problems[0] ?? `ILMT + ${sourcesLoaded} ${sourcesLoaded === 1 ? 'fonte' : 'fontes'} do ambiente`}
+                {problems[0] ?? `ILMT + ${sourcesLoaded} environment ${sourcesLoaded === 1 ? 'source' : 'sources'}`}
               </span>
             </div>
           </div>

@@ -41,7 +41,7 @@ export function UploadCard({ def, loaded, loading, onFile, onClear, onColumn }: 
           <h3>{def.label}</h3>
           <p>{def.description}</p>
         </div>
-        <span className={`tag ${def.required ? 'req' : ''}`}>{def.required ? 'Obrigatório' : 'Opcional'}</span>
+        <span className={`tag ${def.required ? 'req' : ''}`}>{def.required ? 'Required' : 'Optional'}</span>
       </div>
 
       <input
@@ -50,7 +50,7 @@ export function UploadCard({ def, loaded, loading, onFile, onClear, onColumn }: 
         accept=".csv,text/csv"
         hidden
         onChange={(e) => { pick(e.target.files); e.target.value = ''; }}
-        aria-label={`Arquivo ${def.label}`}
+        aria-label={`${def.label} file`}
       />
 
       {!loaded ? (
@@ -65,26 +65,26 @@ export function UploadCard({ def, loaded, loading, onFile, onClear, onColumn }: 
           onDrop={(e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files); }}
         >
           <div>
-            {loading ? 'Lendo arquivo…' : (<><strong>Selecionar arquivo CSV</strong><br />ou arraste e solte aqui</>)}
+            {loading ? 'Reading file…' : (<><strong>Choose a CSV file</strong><br />or drag and drop it here</>)}
           </div>
         </div>
       ) : (
         <>
           <div className="file-info">
             <span className="name">{loaded.fileName}</span>
-            <span className="meta">{nf.format(loaded.rows.length)} linhas</span>
+            <span className="meta">{nf.format(loaded.rows.length)} rows</span>
           </div>
 
-          <div className="mapping" aria-label="Colunas usadas na análise">
+          <div className="mapping" aria-label="Columns used in the analysis">
             {def.fields.map((f) => {
               const isMissing = f.required && !loaded.columns[f.key];
               return (
                 <label key={f.key} className="mapping-row">
                   <span className={isMissing ? 'missing' : ''}>
-                    {f.label}{f.required ? '' : ' (opcional)'}
+                    {f.label}{f.required ? '' : ' (optional)'}
                   </span>
                   <select value={loaded.columns[f.key] ?? ''} onChange={(e) => onColumn(f.key, e.target.value)}>
-                    <option value="">{isMissing ? 'Escolha a coluna' : '—'}</option>
+                    <option value="">{isMissing ? 'Pick the column' : '—'}</option>
                     {loaded.headers.map((h) => <option key={h} value={h}>{h}</option>)}
                   </select>
                 </label>
@@ -92,15 +92,15 @@ export function UploadCard({ def, loaded, loading, onFile, onClear, onColumn }: 
             })}
           </div>
 
-          {empty && <div className="msg">O arquivo não tem linhas de dados.</div>}
+          {empty && <div className="msg">The file has no data rows.</div>}
           {missing.length > 0 && (
-            <div className="msg">Escolha a coluna de: {missing.map((m) => m.label).join(', ')}.</div>
+            <div className="msg">Pick the column for: {missing.map((m) => m.label).join(', ')}.</div>
           )}
           {loaded.errors.length > 0 && <div className="msg">{loaded.errors[0]}</div>}
 
           <div className="btn-row">
-            <button type="button" className="btn btn-sm" onClick={() => input.current?.click()}>Trocar arquivo</button>
-            <button type="button" className="btn btn-sm" onClick={onClear}>Remover</button>
+            <button type="button" className="btn btn-sm" onClick={() => input.current?.click()}>Replace file</button>
+            <button type="button" className="btn btn-sm" onClick={onClear}>Remove</button>
           </div>
         </>
       )}

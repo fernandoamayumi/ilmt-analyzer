@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ISSUE_CATEGORIES, type Category } from '@/lib/engine/analyze';
 import { SOURCE_BY_KEY, type SourceKey } from '@/lib/engine/sources';
-import { CATEGORY_TONE, categoryDisplay, nf } from '@/lib/labels';
+import { CATEGORY_TONE, categoryDisplay, nf, pct } from '@/lib/labels';
 import { createClient } from '@/lib/supabase/client';
 
 export interface SavedAnalysis {
@@ -36,31 +36,31 @@ export function HistoryTable({ rows }: { rows: SavedAnalysis[] }) {
     router.refresh();
   };
 
-  if (!rows.length) return <div className="empty">Nenhuma análise salva ainda. Execute uma análise e clique em “Salvar no histórico”.</div>;
+  if (!rows.length) return <div className="empty">No saved analyses yet. Run an analysis and click “Save to history”.</div>;
 
   return (
     <div className="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>Cliente</th>
-            <th>Referência</th>
-            <th>Fontes</th>
-            <th>Cobertura</th>
-            <th>Ativas</th>
-            <th>Com inconsistência</th>
-            <th>Detalhe</th>
-            <th>Salvo em</th>
-            <th><span className="sr-only">Ações</span></th>
+            <th>Client</th>
+            <th>Reference date</th>
+            <th>Sources</th>
+            <th>Coverage</th>
+            <th>Active</th>
+            <th>With issues</th>
+            <th>Breakdown</th>
+            <th>Saved on</th>
+            <th><span className="sr-only">Actions</span></th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.id}>
               <td><strong>{r.cliente}</strong></td>
-              <td>{r.data_referencia.split('-').reverse().join('/')}</td>
+              <td>{r.data_referencia}</td>
               <td>{Object.keys(r.fontes).map((k) => SOURCE_BY_KEY[k as SourceKey]?.label ?? k).join(', ')}</td>
-              <td className="num"><strong>{r.resumo.coveragePct.toLocaleString('pt-BR', { minimumFractionDigits: 1 })}%</strong></td>
+              <td className="num"><strong>{pct(r.resumo.coveragePct)}%</strong></td>
               <td className="num">{nf.format(r.resumo.activeMachines)}</td>
               <td className="num">{nf.format(r.resumo.maquinas_com_inconsistencia)}</td>
               <td>
@@ -72,15 +72,15 @@ export function HistoryTable({ rows }: { rows: SavedAnalysis[] }) {
                   </div>
                 ))}
               </td>
-              <td className="muted">{new Date(r.criado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</td>
+              <td className="muted">{new Date(r.criado_em).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}</td>
               <td>
                 {confirming === r.id ? (
                   <div className="btn-row" style={{ flexWrap: 'nowrap' }}>
-                    <button type="button" className="btn btn-sm" disabled={busy} onClick={() => remove(r.id)}>Confirmar</button>
-                    <button type="button" className="btn btn-sm" onClick={() => setConfirming(null)}>Cancelar</button>
+                    <button type="button" className="btn btn-sm" disabled={busy} onClick={() => remove(r.id)}>Confirm</button>
+                    <button type="button" className="btn btn-sm" onClick={() => setConfirming(null)}>Cancel</button>
                   </div>
                 ) : (
-                  <button type="button" className="btn btn-sm" onClick={() => setConfirming(r.id)}>Excluir</button>
+                  <button type="button" className="btn btn-sm" onClick={() => setConfirming(r.id)}>Delete</button>
                 )}
               </td>
             </tr>

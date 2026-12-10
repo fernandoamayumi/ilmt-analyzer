@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ISSUE_CATEGORIES, type AnalysisResult, type Category } from '@/lib/engine/analyze';
 import { resultToCsv, resultToXlsx, summaryToCsv } from '@/lib/engine/export';
 import { SOURCE_BY_KEY } from '@/lib/engine/sources';
-import { CATEGORY_HELP, CATEGORY_TONE, categoryDisplay, nf } from '@/lib/labels';
+import { CATEGORY_HELP, CATEGORY_TONE, categoryDisplay, nf, pct as fmtPct } from '@/lib/labels';
 import { createClient } from '@/lib/supabase/client';
 import { ResultsTable } from './ResultsTable';
 
@@ -34,33 +34,33 @@ export function Results({ result, cliente, historyEnabled, files }: Props) {
   const d = result.config.staleDays;
   const issues = result.rows.filter((r) => r.inconsistencias.length > 0).length;
   const maxIssue = Math.max(1, ...ISSUE_CATEGORIES.map((c) => s.byIssue[c]));
-  const slug = `${(cliente || 'cliente').replace(/[^\w-]+/g, '_')}_${result.config.referenceDate.slice(0, 10)}`;
+  const slug = `${(cliente || 'client').replace(/[^\w-]+/g, '_')}_${result.config.referenceDate.slice(0, 10)}`;
 
   const save = async () => {
     setSaving('saving');
     const { error } = await createClient().from('analises').insert({
-      cliente: cliente || 'Sem nome',
+      cliente: cliente || 'Unnamed',
       data_referencia: result.config.referenceDate.slice(0, 10),
       fontes: Object.fromEntries(result.sources.filter((x) => x.loaded).map((x) => [x.key, { arquivo: files[x.key], linhas: x.rows, ignoradas: x.ignored, ativas: x.active, ativas_no_ilmt: x.activeInIlmt }])),
       parametros: { scan_antigo_dias: result.config.staleDays, tanium_ativo_dias: result.config.taniumActiveDays },
       resumo: { ...s, maquinas_com_inconsistencia: issues, total_hostnames: result.rows.length },
     });
     setSaving(error ? 'error' : 'saved');
-    setSaveMsg(error ? `Não foi possível salvar: ${error.message}` : 'Resumo salvo no histórico.');
+    setSaveMsg(error ? `Could not save: ${error.message}` : 'Summary saved to history.');
   };
 
   return (
     <section className="section" id="resultado">
       <div className="container">
         <div className="section-head">
-          <h2>Resultado{cliente ? ` · ${cliente}` : ''}</h2>
+          <h2>Results{cliente ? ` · ${cliente}` : ''}</h2>
           <div className="btn-row">
-            <button type="button" className="btn btn-sm" onClick={() => download(resultToCsv(result), `resultado_analise_${slug}.csv`)}>Exportar CSV</button>
-            <button type="button" className="btn btn-sm" onClick={() => download(summaryToCsv(result), `resumo_analise_${slug}.csv`)}>Exportar resumo</button>
-            <button type="button" className="btn btn-sm" onClick={async () => download(await resultToXlsx(result, cliente), `analise_ilmt_${slug}.xlsx`)}>Exportar Excel</button>
+            <button type="button" className="btn btn-sm" onClick={() => download(resultToCsv(result), `ilmt_results_${slug}.csv`)}>Export CSV</button>
+            <button type="button" className="btn btn-sm" onClick={() => download(summaryToCsv(result), `ilmt_summary_${slug}.csv`)}>Export summary</button>
+            <button type="button" className="btn btn-sm" onClick={async () => download(await resultToXlsx(result, cliente), `ilmt_analysis_${slug}.xlsx`)}>Export Excel</button>
             {historyEnabled && (
               <button type="button" className="btn btn-sm btn-primary" disabled={saving === 'saving' || saving === 'saved'} onClick={save}>
-                {saving === 'saving' ? 'Salvando…' : saving === 'saved' ? 'Salvo' : 'Salvar no histórico'}
+                {saving === 'saving' ? 'Saving…' : saving === 'saved' ? 'Saved' : 'Save to history'}
               </button>
             )}
           </div>
@@ -69,31 +69,31 @@ export function Results({ result, cliente, historyEnabled, files }: Props) {
 
         <div className="kpis">
           <div className="kpi hero-kpi">
-            <div className="label">Cobertura do ILMT</div>
-            <div className="value">{s.coveragePct.toLocaleString('pt-BR', { minimumFractionDigits: 1 })}%</div>
-            <div className="sub">{nf.format(s.activeCovered)} de {nf.format(s.activeMachines)} máquinas ativas estão no ILMT</div>
+            <div className="label">ILMT coverage</div>
+            <div className="value">{fmtPct(s.coveragePct)}%</div>
+            <div className="sub">{nf.format(s.activeCovered)} of {nf.format(s.activeMachines)} active machines are in ILMT</div>
           </div>
           <div className="kpi">
-            <div className="label">Máquinas ativas no ambiente</div>
+            <div className="label">Active machines</div>
             <div className="value">{nf.format(s.activeMachines)}</div>
-            <div className="sub">Ativas em pelo menos uma fonte, sem conflito</div>
+            <div className="sub">Active in at least one source, with no conflict</div>
           </div>
           <div className="kpi">
-            <div className="label">Hostnames no ILMT</div>
+            <div className="label">Hostnames in ILMT</div>
             <div className="value">{nf.format(s.ilmtHostnames)}</div>
-            <div className="sub">{nf.format(s.ilmtRecords)} registros no audit snapshot</div>
+            <div className="sub">{nf.format(s.ilmtRecords)} records in the audit snapshot</div>
           </div>
           <div className="kpi">
-            <div className="label">Máquinas com inconsistência</div>
+            <div className="label">Machines with issues</div>
             <div className="value">{nf.format(issues)}</div>
-            <div className="sub">de {nf.format(result.rows.length)} hostnames analisados</div>
+            <div className="sub">out of {nf.format(result.rows.length)} hostnames analyzed</div>
           </div>
         </div>
 
         <div className="charts">
           <div className="card">
-            <h3>Inconsistências encontradas</h3>
-            <p className="card-sub">Uma máquina pode ter mais de uma. Clique numa barra para filtrar a tabela.</p>
+            <h3>Issues found</h3>
+            <p className="card-sub">A machine can have more than one. Click a bar to filter the table.</p>
             <div className="bars">
               {ISSUE_CATEGORIES.map((c) => {
                 const v = s.byIssue[c];
@@ -114,7 +114,7 @@ export function Results({ result, cliente, historyEnabled, files }: Props) {
                     </span>
                     <span className="bar-value">{nf.format(v)}</span>
                     <span className="tip" role="tooltip">
-                      {nf.format(v)} máquinas · {pct.replace('.', ',')}% dos hostnames · {CATEGORY_HELP[c]}
+                      {nf.format(v)} machines · {pct}% of hostnames · {CATEGORY_HELP[c]}
                     </span>
                   </button>
                 );
@@ -123,14 +123,14 @@ export function Results({ result, cliente, historyEnabled, files }: Props) {
           </div>
 
           <div className="card">
-            <h3>Cobertura por fonte</h3>
-            <p className="card-sub">Máquinas ativas em cada fonte que também estão no ILMT.</p>
+            <h3>Coverage by source</h3>
+            <p className="card-sub">Active machines in each source that are also in ILMT.</p>
             {result.sources.filter((x) => x.key !== 'ilmt').map((x) => {
               const label = SOURCE_BY_KEY[x.key].label;
               if (!x.loaded) {
                 return (
                   <div key={x.key} className="meter-row">
-                    <div className="meter-top"><span>{label}</span><span className="muted">Não enviado</span></div>
+                    <div className="meter-top"><span>{label}</span><span className="muted">Not loaded</span></div>
                   </div>
                 );
               }
@@ -139,16 +139,16 @@ export function Results({ result, cliente, historyEnabled, files }: Props) {
                 <div key={x.key} className="meter-row">
                   <div className="meter-top">
                     <span>{label}</span>
-                    <strong>{pct.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%</strong>
+                    <strong>{fmtPct(pct)}%</strong>
                   </div>
-                  <div className="meter" role="img" aria-label={`${label}: ${x.activeInIlmt} de ${x.active} no ILMT`}>
+                  <div className="meter" role="img" aria-label={`${label}: ${x.activeInIlmt} of ${x.active} in ILMT`}>
                     <div style={{ width: `${pct}%` }} />
                   </div>
                   <div className="meter-note">
-                    {nf.format(x.activeInIlmt)} de {nf.format(x.active)} ativas no ILMT · {nf.format(x.rows)} linhas no arquivo
-                    {x.ignored ? ` · ${nf.format(x.ignored)} ignoradas` : ''}
+                    {nf.format(x.activeInIlmt)} of {nf.format(x.active)} active in ILMT · {nf.format(x.rows)} rows in the file
+                    {x.ignored ? ` · ${nf.format(x.ignored)} skipped` : ''}
                   </div>
-                  <span className="tip" role="tooltip">{nf.format(x.active - x.activeInIlmt)} máquinas ativas no {label} sem registro no ILMT</span>
+                  <span className="tip" role="tooltip">{nf.format(x.active - x.activeInIlmt)} active machines in {label} with no ILMT record</span>
                 </div>
               );
             })}

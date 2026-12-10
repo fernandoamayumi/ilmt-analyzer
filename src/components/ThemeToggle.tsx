@@ -20,7 +20,7 @@ export function ThemeToggle() {
     setTheme(next);
   };
 
-  const label = theme === 'dark' ? 'Usar tema claro' : 'Usar tema escuro';
+  const label = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
   return (
     <button type="button" className="icon-btn" onClick={toggle} aria-label={label} title={label}>
       {theme === 'dark' ? (

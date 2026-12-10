@@ -1,6 +1,7 @@
 import Papa from 'papaparse';
 import { CATEGORIES, ISSUE_CATEGORIES, categoryLabel, type AnalysisResult, type ResultRow } from './analyze';
 import { SOURCE_BY_KEY } from './sources';
+import { ACTION_DISPLAY, STATUS_DISPLAY, categoryDisplay, stateDisplay } from '../labels';
 
 const state = (s: ResultRow['vcenter']) => s ?? 'Ausente';
 
@@ -45,18 +46,59 @@ export function summaryRecords(res: AnalysisResult): { Grupo: string; Indicador:
   return out;
 }
 
+/** English row for the files people download (same content as toOutputRecord). */
+export function toEnglishRecord(r: ResultRow, staleDays: number): Record<string, string | number> {
+  return {
+    Hostname: r.hostname,
+    Category: categoryDisplay(r.categoria, staleDays),
+    Issues: r.inconsistencias.map((c) => categoryDisplay(c, staleDays)).join('; '),
+    In_ILMT: r.noIlmt ? 'Yes' : 'No',
+    ILMT_Records: r.qtdRegistrosIlmt,
+    ILMT_Computer_Name: r.ilmtComputerNames.join(' | '),
+    ILMT_Computer_ID: r.ilmtComputerIds.join(' | '),
+    ILMT_Server_ID: r.ilmtServerId,
+    ILMT_Last_Scan: r.ilmtUltimoScan,
+    Days_Since_Scan: r.diasSemScan ?? '',
+    vCenter: stateDisplay(r.vcenter),
+    ServiceNow: stateDisplay(r.servicenow),
+    Tanium: stateDisplay(r.tanium),
+    Environment_Status: STATUS_DISPLAY[r.statusAmbiente],
+    Recommended_Action: ACTION_DISPLAY[r.categoria],
+  };
+}
+
+export function summaryRecordsEn(res: AnalysisResult): { Group: string; Metric: string; Value: string | number }[] {
+  const s = res.summary;
+  const d = res.config.staleDays;
+  const out: { Group: string; Metric: string; Value: string | number }[] = [
+    { Group: 'Overall', Metric: 'ILMT records (hardware_inventory)', Value: s.ilmtRecords },
+    { Group: 'Overall', Metric: 'Unique hostnames in ILMT', Value: s.ilmtHostnames },
+    { Group: 'Overall', Metric: 'Active machines in the environment', Value: s.activeMachines },
+    { Group: 'Overall', Metric: 'Active machines covered by ILMT', Value: s.activeCovered },
+    { Group: 'Overall', Metric: 'ILMT coverage (%)', Value: s.coveragePct.toFixed(1) },
+  ];
+  for (const src of res.sources.filter((x) => x.key !== 'ilmt' && x.loaded)) {
+    const label = src.key === 'servicenow' ? 'ServiceNow' : SOURCE_BY_KEY[src.key].label;
+    out.push({ Group: `Source: ${label}`, Metric: 'Active machines in the source', Value: src.active });
+    out.push({ Group: `Source: ${label}`, Metric: 'Found in ILMT', Value: src.activeInIlmt });
+  }
+  for (const c of CATEGORIES) out.push({ Group: 'Main category', Metric: categoryDisplay(c, d), Value: s.byCategory[c] });
+  for (const c of ISSUE_CATEGORIES) out.push({ Group: 'Issue (total, may overlap)', Metric: categoryDisplay(c, d), Value: s.byIssue[c] });
+  return out;
+}
+
 export function resultToCsv(res: AnalysisResult): string {
-  return '﻿' + Papa.unparse(res.rows.map((r) => toOutputRecord(r, res.config.staleDays)), { quotes: true, newline: '\r\n' });
+  return '﻿' + Papa.unparse(res.rows.map((r) => toEnglishRecord(r, res.config.staleDays)), { quotes: true, newline: '\r\n' });
 }
 
 export function summaryToCsv(res: AnalysisResult): string {
-  return '﻿' + Papa.unparse(summaryRecords(res), { quotes: true, newline: '\r\n' });
+  return '﻿' + Papa.unparse(summaryRecordsEn(res), { quotes: true, newline: '\r\n' });
 }
 
-const GREEN = 'FF86BC25';
+const ACCENT = 'FF2DD4BF';
 const BLACK = 'FF000000';
 
-/** Excel com aba de resumo, aba com tudo e uma aba por inconsistência. */
+/** Excel workbook: a summary sheet, a sheet with every machine and one sheet per issue. */
 export async function resultToXlsx(res: AnalysisResult, cliente: string): Promise<Blob> {
   const ExcelJS = (await import('exceljs')).default;
   const wb = new ExcelJS.Workbook();
@@ -65,29 +107,29 @@ export async function resultToXlsx(res: AnalysisResult, cliente: string): Promis
 
   const addSheet = (name: string, records: Record<string, string | number>[]) => {
     const ws = wb.addWorksheet(name.slice(0, 31), { views: [{ state: 'frozen', ySplit: 1 }] });
-    const headers = records.length ? Object.keys(records[0]) : ['Sem registros'];
+    const headers = records.length ? Object.keys(records[0]) : ['No records'];
     ws.columns = headers.map((h) => ({ header: h, key: h, width: Math.min(60, Math.max(12, h.length + 4)) }));
     records.forEach((r) => ws.addRow(r));
     const head = ws.getRow(1);
     head.font = { bold: true, color: { argb: 'FFFFFFFF' } };
     head.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: BLACK } };
-    head.border = { bottom: { style: 'medium', color: { argb: GREEN } } };
+    head.border = { bottom: { style: 'medium', color: { argb: ACCENT } } };
     if (records.length) ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: headers.length } };
     return ws;
   };
 
-  const resumo = addSheet('Resumo', [
-    { Grupo: 'Analise', Indicador: 'Cliente', Valor: cliente || '-' },
-    { Grupo: 'Analise', Indicador: 'Data de referencia', Valor: res.config.referenceDate.slice(0, 10) },
-    ...summaryRecords(res),
+  const summary = addSheet('Summary', [
+    { Group: 'Analysis', Metric: 'Client', Value: cliente || '-' },
+    { Group: 'Analysis', Metric: 'Reference date', Value: res.config.referenceDate.slice(0, 10) },
+    ...summaryRecordsEn(res),
   ]);
-  resumo.getColumn(2).width = 45;
+  summary.getColumn(2).width = 45;
 
   const d = res.config.staleDays;
-  addSheet('Todas as maquinas', res.rows.map((r) => toOutputRecord(r, d)));
+  addSheet('All machines', res.rows.map((r) => toEnglishRecord(r, d)));
   for (const c of ISSUE_CATEGORIES) {
     const rows = res.rows.filter((r) => r.inconsistencias.includes(c));
-    addSheet(categoryLabel(c, d).replace(/[\\/*?:[\]]/g, ''), rows.map((r) => toOutputRecord(r, d)));
+    addSheet(categoryDisplay(c, d).replace(/[\\/*?:[\]]/g, ''), rows.map((r) => toEnglishRecord(r, d)));
   }
 
   const buf = await wb.xlsx.writeBuffer();

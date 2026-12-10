@@ -6,8 +6,6 @@ Checks whether IBM License Metric Tool (ILMT) really covers the infrastructure i
 
 In an IBM sub-capacity audit, the license position is only as good as the ILMT data behind it. A server that runs IBM software but has no ILMT agent, a VM without virtualization data, or a scan that stopped months ago can turn into a full-capacity charge. This app cross-checks the ILMT inventory against the sources that show what is actually running (VMware vCenter, the ServiceNow CMDB and Tanium) and flags every gap before an auditor does.
 
-> The interface is in Portuguese (it was built for Brazilian teams); this README and the code structure are documented in English.
-
 ## What it does
 
 - **Loads the exports people already have:** the ILMT 9.2 audit snapshot (hardware inventory, PVU sub-capacity, data conditions), RVTools `vInfo` from vCenter, the ServiceNow `cmdb_ci_server` table and a Tanium asset export. Only ILMT is required; every other source is optional.
@@ -31,7 +29,7 @@ In an IBM sub-capacity audit, the license position is only as good as the ILMT d
 
 | Part | Technology |
 |---|---|
-| App | Next.js 16, React 19, TypeScript |
+| App | Next.js 16.5, React 19, TypeScript |
 | Analysis engine | Pure TypeScript in `src/lib/engine/` (parsing, normalization, matching, export), independent from the UI |
 | Data handling | Files are parsed **in the browser** with Papa Parse; raw inventories never leave the user's machine |
 | Auth and history | Supabase (email login, Row Level Security); only the summary of each analysis is stored |
@@ -46,7 +44,7 @@ npm run dev     # http://localhost:3000
 npm test        # checks the engine against dados-exemplo/output-esperado
 ```
 
-To try it without real files, click **Carregar dados de exemplo** (load sample data) or open `http://localhost:3000/?exemplo=1`. Without Supabase variables the app runs locally with no login and no history.
+To try it without real files, click **Load sample data** or open `http://localhost:3000/?exemplo=1`. Without Supabase variables the app runs locally with no login and no history.
 
 ## Sample data
 

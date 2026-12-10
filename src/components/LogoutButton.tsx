@@ -11,7 +11,7 @@ export function LogoutButton() {
   };
   return (
     <button type="button" className="link" onClick={logout}>
-      Sair
+      Sign out
     </button>
   );
 }

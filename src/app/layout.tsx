@@ -6,16 +6,16 @@ import './globals.css';
 const openSans = Open_Sans({ subsets: ['latin'], weight: ['400', '600', '700'], variable: '--font-open-sans' });
 
 export const metadata: Metadata = {
-  title: 'ILMT Analyzer · Integridade e Totalidade',
-  description: 'Análise de integridade e totalidade do ILMT contra o ambiente ativo do cliente',
+  title: 'ILMT Analyzer · Coverage check for IBM audits',
+  description: 'Cross-check IBM ILMT data against vCenter, ServiceNow CMDB and Tanium to find coverage gaps before an IBM audit',
 };
 
-// Aplica o tema salvo antes da página aparecer, para não piscar.
+// Apply the saved theme before the page paints, to avoid a flash.
 const themeScript = `try{var t=localStorage.getItem('tema');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={openSans.variable} suppressHydrationWarning>
+    <html lang="en" className={openSans.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
@@ -24,7 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main>{children}</main>
         <footer className="footer">
           <div className="container">
-            Os arquivos são processados no seu navegador e não são enviados para servidores.
+            Files are processed in your browser and are never uploaded to a server.
           </div>
         </footer>
       </body>

@@ -11,14 +11,14 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('erro') === 'acesso') {
-      setError('Este usuário não tem permissão para acessar o sistema.');
+      setError('This user is not allowed to access the app.');
     }
   }, []);
 
   if (!supabaseEnabled) {
     return (
       <div className="container login">
-        <div className="notice">O login está desativado porque o Supabase ainda não foi configurado.</div>
+        <div className="notice">Sign-in is disabled because Supabase is not configured.</div>
       </div>
     );
   }
@@ -30,10 +30,10 @@ export default function LoginPage() {
     const { error } = await createClient().auth.signInWithPassword({ email, password });
     setBusy(false);
     if (error) {
-      setError('E-mail ou senha incorretos.');
+      setError('Wrong email or password.');
       return;
     }
-    // Recarrega a página inteira para o servidor validar se o e-mail tem permissão.
+    // Full reload so the server can check whether this email is allowed.
     window.location.href = '/';
   };
 
@@ -41,18 +41,18 @@ export default function LoginPage() {
     <div className="container login">
       <form className="card" onSubmit={submit}>
         <p className="eyebrow">ILMT Analyzer</p>
-        <h1 style={{ margin: '0 0 24px', fontSize: 28 }}>Entrar</h1>
+        <h1 style={{ margin: '0 0 24px', fontSize: 28 }}>Sign in</h1>
         <div className="field" style={{ marginBottom: 16 }}>
-          <label htmlFor="email">E-mail</label>
+          <label htmlFor="email">Email</label>
           <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
         <div className="field" style={{ marginBottom: 24 }}>
-          <label htmlFor="senha">Senha</label>
+          <label htmlFor="senha">Password</label>
           <input id="senha" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
         {error && <div className="msg" style={{ marginBottom: 16 }}>{error}</div>}
         <button type="submit" className="btn btn-primary" disabled={busy} style={{ width: '100%', justifyContent: 'center' }}>
-          {busy ? 'Entrando…' : 'Entrar'}
+          {busy ? 'Signing in…' : 'Sign in'}
         </button>
       </form>
     </div>

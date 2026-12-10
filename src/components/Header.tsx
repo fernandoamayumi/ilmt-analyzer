@@ -15,13 +15,13 @@ export async function Header() {
   return (
     <header className="header">
       <div className="container header-inner">
-        <Link href="/" className="brand" aria-label="Início">
+        <Link href="/" className="brand" aria-label="Home">
           <span className="brand-app">
             ILMT Analyzer
-            <small>Integridade e totalidade</small>
+            <small>Coverage check for IBM audits</small>
           </span>
         </Link>
-        <nav className="nav" aria-label="Principal">
+        <nav className="nav" aria-label="Main">
           {(!supabaseEnabled || email) && <NavLinks />}
           {email && <span className="user">{email}</span>}
           {email && <LogoutButton />}

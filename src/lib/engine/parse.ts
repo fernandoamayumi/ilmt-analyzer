@@ -18,7 +18,7 @@ export function parseCsv(text: string): ParsedCsv {
   const errors = result.errors
     .filter((e) => e.type !== 'Delimiter')
     .slice(0, 5)
-    .map((e) => (e.row !== undefined ? `Linha ${e.row + 2}: ${e.message}` : e.message));
+    .map((e) => (e.row !== undefined ? `Line ${e.row + 2}: ${e.message}` : e.message));
   return { headers: result.meta.fields ?? [], rows: result.data, errors };
 }
 

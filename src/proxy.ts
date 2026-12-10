@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { isEmailAllowed, SUPABASE_KEY, SUPABASE_URL, supabaseEnabled } from '@/lib/supabase/config';
 
-/** Exige login em todas as páginas quando o Supabase está configurado. */
+/** Requires sign-in on every page when Supabase is configured. */
 export async function proxy(request: NextRequest) {
   if (!supabaseEnabled) return NextResponse.next();
 
@@ -21,7 +21,7 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getUser();
   const onLogin = request.nextUrl.pathname.startsWith('/login');
 
-  // Usuário autenticado, mas fora da lista de e-mails permitidos: encerra a sessão.
+  // Signed in but not on the allowed-email list: end the session.
   if (data.user && !isEmailAllowed(data.user.email)) {
     const denied = NextResponse.redirect(new URL('/login?erro=acesso', request.url));
     request.cookies.getAll().filter((c) => c.name.startsWith('sb-')).forEach((c) => denied.cookies.delete(c.name));
