@@ -1,0 +1,6 @@
+﻿"Data Condition","Number of Computers","Status"
+"Software scan is out of date (more than 30 days)","32","Warning"
+"Computers not reporting (more than 30 days)","20","Warning"
+"Virtual machines without VM manager data (TLM_VM)","15","Warning"
+"VM managers with connection problems","0","OK"
+"Computers with outdated agent version (10.x)","72","Warning"

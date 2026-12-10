@@ -1,0 +1,6 @@
+﻿"Date","User","Action","Details"
+"2026-08-02 00:00:00","admin.ilmt","VM Manager added","vcsa01.corp.cliente.local"
+"2026-08-15 00:00:00","admin.ilmt","Software classification changed","IBM Db2 Advanced Edition 11.5.9 bundled"
+"2026-09-09 00:00:00","admin.ilmt","Catalog imported","Software catalog 10.0.18.0"
+"2026-10-09 00:00:00","admin.ilmt","Computers decommissioned","0 computers"
+"2026-10-30 08:15:00","admin.ilmt","Audit snapshot generated","Period 2026-07-31 to 2026-10-29"
